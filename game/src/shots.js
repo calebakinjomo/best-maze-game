@@ -8,8 +8,11 @@ import { bfsPath } from './maze.js';
 import { SCREEN_PLAY, SCREEN_TITLE, SCREEN_WON } from './game.js';
 
 const STEP = 1 / 60;
-/** How far along the key-then-exit route the play scene stops (mid-run). */
-const PLAY_FRACTION = 0.55;
+/** How far along the key-then-exit route the play scene stops (mid-run).
+ * 0.78 puts the runner past the ember key with the gate open and most of
+ * the maze explored, so the cover shows the maze, the open gate and a
+ * well-filled minimap instead of mostly fog. */
+const PLAY_FRACTION = 0.78;
 /** Hard cap on simulated seconds, so a scene always finishes. */
 const SIM_LIMIT_SECONDS = 600;
 
@@ -59,7 +62,7 @@ export function stageShot(name, game) {
     game.newMaze('hard', 21);
     const route = bfsPath(game.maze, 0, 0, game.maze.key.x, game.maze.key.y, game.maze.door)
       .concat(bfsPath(game.maze, game.maze.key.x, game.maze.key.y, game.maze.exit.x, game.maze.exit.y).slice(1));
-    const stopAfter = Math.floor(route.length * 0.42);
+    const stopAfter = Math.floor(route.length * 0.55); // hard: further in, more maze visible
     simulate(game, (g) => g.moves >= stopAfter);
     return { screen: SCREEN_PLAY };
   }
