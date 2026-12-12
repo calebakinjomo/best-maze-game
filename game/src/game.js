@@ -94,7 +94,7 @@ export class Game {
     this.rng = mulberry32(seed ^ 0x9e3779b9);
     this.wisps = this.maze.wisps.map((spawn) => ({
       x: spawn.x, y: spawn.y, px: spawn.x, py: spawn.y,
-      dir: { dx: 0, dy: 0 }, progress: 0, speed: this.maze.wispSpeed,
+      dir: { dx: 0, dy: 0 }, lastDx: 0, lastDy: 0, progress: 0, speed: this.maze.wispSpeed,
     }));
     this.revealAround(0, 0);
     this.status = `New maze, seed ${seed}, ${DIFFICULTIES[difficulty].label}`;
@@ -325,8 +325,20 @@ export class Game {
         this.flash = 0.6;
         sounds.wisp();
         this.status = `A wisp caught you! +${WISP_HIT_PENALTY}s penalty.`;
-        // The wisp burns out and re-forms far away.
-        const far = this.maze.wisps[Math.floor(this.rng() * this.maze.wisps.length)];
+        // The wisp burns out and re-forms at the spawn farthest from the
+        // player, so it can never reappear on top of you and chain-hit
+        // you the moment the stun wears off.
+        let far = this.maze.wisps[0];
+        let farDist = -1;
+        for (const spawn of this.maze.wisps) {
+          const ddx = spawn.x - this.player.x;
+          const ddy = spawn.y - this.player.y;
+          const d = ddx * ddx + ddy * ddy;
+          if (d > farDist) {
+            farDist = d;
+            far = spawn;
+          }
+        }
         w.x = far.x;
         w.y = far.y;
         w.px = far.x;
