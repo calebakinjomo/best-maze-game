@@ -26,7 +26,10 @@ const COLORS = {
   floorAlt: '#171b3a',
   wall: '#ffb454',
   wallEdge: '#ff8c1a',
-  wallDark: '#2a2f55',
+  // Unexplored walls stay dim but visible: the maze's shape reads faintly
+  // through the fog (a screenshot shows a maze, not a black field) while
+  // the key, door, exit and wisps stay hidden until explored.
+  wallDark: '#5b628f',
   player: '#2de1c2',
   playerDark: '#0e8f7d',
   exit: '#ffd166',
@@ -381,7 +384,7 @@ export function createRenderer(canvas) {
         const i = cellIndex(maze, x, y);
         if (lit[i] === 1) continue;
         const explored = game.explored[i] === 1;
-        ctx.fillStyle = explored ? 'rgba(11, 14, 34, 0.5)' : 'rgba(11, 14, 34, 0.88)';
+        ctx.fillStyle = explored ? 'rgba(11, 14, 34, 0.5)' : 'rgba(11, 14, 34, 0.8)';
         ctx.fillRect(layout.x + x * cell, layout.y + y * cell, cell, cell);
       }
     }
